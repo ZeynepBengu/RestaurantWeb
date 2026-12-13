@@ -1,0 +1,57 @@
+﻿@using System.Linq
+@model IEnumerable<RestaurantWeb.Models.Product>
+@{
+    ViewBag.Title = "Menu";
+}
+
+<h2>Menu</h2>
+
+@using (Html.BeginForm("Index", "Shop", FormMethod.Get, new { @class = "mb-4" }))
+{
+    <div class="row g-2">
+        <div class="col-md-4">
+            <input type="text" name="search" value="@Request["search"]" class="form-control" placeholder="Search products" />
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-control">
+                <option value="">All categories</option>
+                <option value="Cakes" @(Request["category"] == "Cakes" ? "selected" : "")>Cakes</option>
+                <option value="Cheesecakes" @(Request["category"] == "Cheesecakes" ? "selected" : "")>Cheesecakes</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="sort" class="form-control">
+                <option value="name" @(Request["sort"] != "price" ? "selected" : "")>Name</option>
+                <option value="price" @(Request["sort"] == "price" ? "selected" : "")>Price: low to high</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            @Html.ActionLink("Clear", "Index", "Shop", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+<div class="row mt-3">
+    @foreach (var p in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 p-3">
+                <h5>@p.ProductName</h5>
+                <p class="text-muted mb-1">@p.Category</p>
+                <p class="fw-bold">@p.Price.ToString("N2") TL</p>
+
+                <div class="mt-2">
+                    @Html.ActionLink("Details", "Details", "Shop", new { id = p.ProductID }, new { @class = "btn btn-outline-primary btn-sm" })
+
+                    @using (Html.BeginForm("Add", "Cart", FormMethod.Post, new { @class = "d-inline" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("productId", p.ProductID)
+                        <button type="submit" class="btn btn-success btn-sm">Add to Cart</button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

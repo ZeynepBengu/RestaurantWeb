@@ -1,0 +1,55 @@
+﻿@using System.Collections.Generic
+@using System.Linq
+@model IEnumerable<RestaurantWeb.Models.Product>
+@{
+    ViewBag.Title = "My Cart";
+    var qty = ViewBag.Quantities as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<h2>My Cart</h2>
+
+@if (!Model.Any())
+{
+    <p>Your cart is empty.</p>
+    @Html.ActionLink("Browse Products", "Index", "Shop", null, new { @class = "btn btn-primary" })
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Line Total</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                int count = qty.ContainsKey(p.ProductID) ? qty[p.ProductID] : 0;
+                decimal lineTotal = p.Price * count;
+                <tr>
+                    <td>@p.ProductName</td>
+                    <td>@count</td>
+                    <td>@p.Price.ToString("N2") TL</td>
+                    <td>@lineTotal.ToString("N2") TL</td>
+                    <td>
+                        @using (Html.BeginForm("Remove", "Cart", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            @Html.Hidden("productId", p.ProductID)
+                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4>Total: @Model.Sum(p => p.Price * (qty.ContainsKey(p.ProductID) ? qty[p.ProductID] : 0)).ToString("N2") TL</h4>
+
+    @Html.ActionLink("Checkout", "Checkout", "Cart", null, new { @class = "btn btn-success" })
+    @Html.ActionLink("Continue Shopping", "Index", "Shop", null, new { @class = "btn btn-secondary ms-2" })
+}
