@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="c6537844923f4d9f8a93b9521fcf69a0" Name="Diagram1" >
+        <EntityTypeShape EntityType="RestaurantModel.Admin" Width="1.5" PointX="0.5" PointY="0.5" />
+        <EntityTypeShape EntityType="RestaurantModel.Customer" Width="1.5" PointX="0.5" PointY="2.625" />
+        <EntityTypeShape EntityType="RestaurantModel.Product" Width="1.5" PointX="0.5" PointY="5.625" />
+        <EntityTypeShape EntityType="RestaurantModel.Order" Width="1.5" PointX="4.75" PointY="0.5" />
+        <EntityTypeShape EntityType="RestaurantModel.RestaurantTable" Width="1.5" PointX="4.875" PointY="3.625" />
+        <EntityTypeShape EntityType="RestaurantModel.Reservation" Width="1.5" PointX="5" PointY="6.125" />
+        <AssociationConnector Association="RestaurantModel.CustomerOrder" />
+        <AssociationConnector Association="RestaurantModel.ProductOrder" />
+        <AssociationConnector Association="RestaurantModel.CustomerReservation" />
+        <AssociationConnector Association="RestaurantModel.RestaurantTableReservation" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

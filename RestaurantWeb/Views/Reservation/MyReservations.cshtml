@@ -1,0 +1,60 @@
+﻿@model IEnumerable<RestaurantWeb.Models.Reservation>
+@{
+    ViewBag.Title = "My Reservations";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Reservations</h2>
+    @Html.ActionLink("+ New Reservation", "Create", "Reservation", null, new { @class = "btn btn-success" })
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You have no reservations yet.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped bg-white align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Res #</th>
+                <th>Table</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Guests</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>#@r.ReservationID</td>
+                    <td>@(r.RestaurantTable != null ? r.RestaurantTable.TableNumber : "Table #" + r.TableID)</td>
+                    <td>@r.ReservationDate.ToString("dd.MM.yyyy")</td>
+                    <td>@r.TimeSlot</td>
+                    <td>@r.GuestCount</td>
+                    <td>@r.Notes</td>
+                    <td>
+                        <span class="badge @(r.Status == "Confirmed" ? "bg-success" : r.Status == "Cancelled" ? "bg-danger" : "bg-warning text-dark")">
+                            @r.Status
+                        </span>
+                    </td>
+                    <td>
+                        @if (r.Status == "Pending")
+                        {
+                            using (Html.BeginForm("CancelByCustomer", "Reservation", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.Hidden("id", r.ReservationID)
+                                <button type="submit" class="btn btn-outline-danger btn-sm confirm-action">Cancel</button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

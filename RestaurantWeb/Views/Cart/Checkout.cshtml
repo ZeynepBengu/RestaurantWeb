@@ -1,0 +1,50 @@
+﻿@using System.Collections.Generic
+@model IEnumerable<RestaurantWeb.Models.Product>
+@{
+    ViewBag.Title = "Checkout";
+    var qty = (Dictionary<int, int>)ViewBag.Quantities;
+}
+
+<h2 class="mb-3">Checkout</h2>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm">
+            <h5>Order Summary</h5>
+            <ul class="list-group list-group-flush mb-3">
+                @foreach (var p in Model)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@p.ProductName (x@qty[p.ProductID])</span>
+                        <strong>@((p.Price * qty[p.ProductID]).ToString("N2")) TL</strong>
+                    </li>
+                }
+            </ul>
+            <h5>Total: <span class="text-success">@(((decimal)ViewBag.Total).ToString("N2")) TL</span></h5>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm">
+            <h5>Delivery / Table Details</h5>
+            @using (Html.BeginForm("Checkout", "Cart", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="mb-3">
+                    <label class="form-label">Delivery Address or Table Number</label>
+                    <textarea name="address" class="form-control" rows="3" required placeholder="e.g. Table T-02 or Seyhan / Adana..."></textarea>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="isGift" value="true" id="isGiftCheck" />
+                    <label class="form-check-label" for="isGiftCheck">Special Gift / Celebration Note</label>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 mb-2">Place Order</button>
+                @Html.ActionLink("Back to Cart", "Index", "Cart", null, new { @class = "btn btn-outline-secondary w-100" })
+            }
+        </div>
+    </div>
+</div>

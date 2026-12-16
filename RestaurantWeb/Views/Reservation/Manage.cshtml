@@ -1,0 +1,46 @@
+﻿@model IEnumerable<RestaurantWeb.ViewModels.ReservationViewModel>
+@{
+    ViewBag.Title = "Manage Reservations";
+}
+
+<h2 class="mb-3">Manage Customer Reservations</h2>
+
+<table class="table table-bordered table-striped bg-white align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Table</th>
+            <th>Date &amp; Time</th>
+            <th>Guests</th>
+            <th>Notes</th>
+            <th>Status</th>
+            <th>Update Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ReservationID</td>
+                <td>@item.CustomerName</td>
+                <td>@item.CustomerPhone</td>
+                <td>@item.TableNumber (Max @item.TableCapacity)</td>
+                <td>@item.ReservationDate.ToString("dd.MM.yyyy") - @item.TimeSlot</td>
+                <td>@item.GuestCount</td>
+                <td>@item.Notes</td>
+                <td><strong>@item.Status</strong></td>
+                <td>
+                    @using (Html.BeginForm("UpdateStatus", "Reservation", FormMethod.Post, new { @class = "d-flex gap-1" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("reservationId", item.ReservationID)
+                        @Html.DropDownList("status", new SelectList(new[] { "Pending", "Confirmed", "Completed", "Cancelled" }, item.Status), new { @class = "form-select form-select-sm" })
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,42 @@
+﻿@model IEnumerable<RestaurantWeb.Models.Order>
+@{
+    ViewBag.Title = "My Orders";
+}
+
+<h2 class="mb-3">My Orders</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You have not placed any orders yet.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped bg-white align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Order #</th>
+                <th>Dish</th>
+                <th>Qty</th>
+                <th>Address / Table</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td>#@o.OrderID</td>
+                    <td>@(o.Product != null ? o.Product.ProductName : "Product #" + o.ProductID)</td>
+                    <td>@o.Quantity</td>
+                    <td>@o.Address</td>
+                    <td>
+                        <span class="badge @(o.Status == "Completed" ? "bg-success" : o.Status == "Preparing" ? "bg-info text-dark" : o.Status == "Cancelled" ? "bg-danger" : "bg-warning text-dark")">
+                            @o.Status
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+@Html.ActionLink("Browse Menu", "Index", "Shop", null, new { @class = "btn btn-primary" })

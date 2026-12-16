@@ -1,0 +1,74 @@
+﻿@model RestaurantWeb.Models.Reservation
+@{
+    ViewBag.Title = "Book a Table";
+    var tables = ViewBag.TableDetails as System.Collections.Generic.List<RestaurantWeb.Models.RestaurantTable>;
+}
+
+<h2 class="mb-3">Book a Table</h2>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card p-4 shadow-sm">
+            @using (Html.BeginForm("Create", "Reservation", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(false, "", new { @class = "text-danger mb-2" })
+
+                <div class="mb-3">
+                    <label class="form-label">Select Table</label>
+                    @Html.DropDownListFor(m => m.TableID, (IEnumerable<SelectListItem>)ViewBag.Tables, "Choose an available table", new { @class = "form-select", required = "required" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Reservation Date</label>
+                    @Html.TextBoxFor(m => m.ReservationDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", id = "ReservationDate", required = "required" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Time Slot</label>
+                    @Html.DropDownListFor(m => m.TimeSlot, new SelectList(new[] { "12:00", "14:00", "18:00", "19:30", "21:00" }), "Select time", new { @class = "form-select", required = "required" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Number of Guests</label>
+                    @Html.TextBoxFor(m => m.GuestCount, new { @class = "form-control", type = "number", min = "1", max = "12", required = "required" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Special Notes (Optional)</label>
+                    @Html.TextAreaFor(m => m.Notes, new { @class = "form-control", rows = "2", placeholder = "Window seat, birthday, high chair..." })
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">Confirm Reservation</button>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-4 shadow-sm">
+            <h5>Available Tables Overview</h5>
+            <table class="table table-sm table-bordered mt-2">
+                <thead class="table-light">
+                    <tr>
+                        <th>Table</th>
+                        <th>Capacity</th>
+                        <th>Zone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (tables != null)
+                    {
+                        foreach (var t in tables)
+                        {
+                            <tr>
+                                <td><strong>@t.TableNumber</strong></td>
+                                <td>@t.Capacity Guests</td>
+                                <td>@t.Location</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
