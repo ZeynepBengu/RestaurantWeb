@@ -1,0 +1,28 @@
+﻿@model RestaurantWeb.ViewModels.OrderStatsViewModel
+@{
+    ViewBag.Title = "Admin Dashboard";
+}
+
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<h5 class="text-muted mb-2">Order Statistics</h5>
+<div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+    <div class="col"><div class="card p-3 shadow-sm border-primary"><h6>Total Orders</h6><h3>@Model.TotalOrders</h3></div></div>
+    <div class="col"><div class="card p-3 shadow-sm border-warning"><h6>Pending</h6><h3>@Model.PendingOrders</h3></div></div>
+    <div class="col"><div class="card p-3 shadow-sm border-info"><h6>Preparing</h6><h3>@Model.PreparingOrders</h3></div></div>
+    <div class="col"><div class="card p-3 shadow-sm border-success"><h6>Completed</h6><h3>@Model.CompletedOrders</h3></div></div>
+    <div class="col"><div class="card p-3 shadow-sm border-danger"><h6>Cancelled</h6><h3>@Model.CancelledOrders</h3></div></div>
+</div>
+
+<h5 class="text-muted mb-2">Reservation Statistics</h5>
+<div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+    <div class="col"><div class="card p-3 shadow-sm"><h6>Total Reservations</h6><h3>@Model.TotalReservations</h3></div></div>
+    <div class="col"><div class="card p-3 shadow-sm border-warning"><h6>Pending Reservations</h6><h3>@Model.PendingReservations</h3></div></div>
+</div>
+
+<div class="d-flex gap-2 flex-wrap">
+    @Html.ActionLink("Manage All Orders", "Index", "Orders", null, new { @class = "btn btn-primary" })
+    @Html.ActionLink("Manage Reservations", "Manage", "Reservation", null, new { @class = "btn btn-success" })
+    @Html.ActionLink("Manage Menu", "Index", "Products", null, new { @class = "btn btn-dark" })
+    @Html.ActionLink("Manage Tables", "Index", "Tables", null, new { @class = "btn btn-secondary" })
+</div>

@@ -1,0 +1,16 @@
+﻿<!-- Views/Products/Delete.cshtml -->
+@model RestaurantWeb.Models.Product
+@{ ViewBag.Title = "Delete Dish"; }
+
+<div class="card border-danger col-md-6 shadow-sm">
+    <div class="card-header bg-danger text-white fw-bold">Delete Dish?</div>
+    <div class="card-body">
+        <p>Are you sure you want to delete <strong>@Model.ProductName</strong> (@Model.Price.ToString("N2") TL)?</p>
+        @using (Html.BeginForm("Delete", "Products", new { id = Model.ProductID }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            @Html.ActionLink("Cancel", "Index", "Products", null, new { @class = "btn btn-secondary" })
+        }
+    </div>
+</div>

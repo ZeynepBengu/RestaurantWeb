@@ -1,0 +1,37 @@
+﻿@model RestaurantWeb.Models.Product
+@{
+    ViewBag.Title = Model.ProductName;
+}
+
+<div class="card shadow-sm p-4">
+    <div class="row g-4">
+        <div class="col-md-5">
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <img src="@Url.Content(Model.ImagePath)" class="img-fluid rounded" alt="@Model.ProductName" />
+            }
+            else
+            {
+                <div class="no-img-placeholder rounded" style="height: 300px;">@Model.ProductName</div>
+            }
+        </div>
+        <div class="col-md-7">
+            <h2>@Model.ProductName</h2>
+            <h4 class="text-success fw-bold mb-3">@Model.Price.ToString("N2") TL</h4>
+            <p><strong>Category:</strong> @Model.Category</p>
+            <p><strong>Description:</strong> @Model.Description</p>
+            <p><strong>Ingredients:</strong> @Model.Ingredients</p>
+            <p><strong>Portion Weight:</strong> @(Model.WeightGrams.HasValue ? Model.WeightGrams + " g" : "-")</p>
+            <p><strong>Available Stock:</strong> @Model.StockQuantity</p>
+
+            @using (Html.BeginForm("Add", "Cart", FormMethod.Post, new { @class = "d-flex gap-2 align-items-center mt-4" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Hidden("productId", Model.ProductID)
+                <input type="number" name="quantity" value="1" min="1" max="@Model.StockQuantity" class="form-control" style="width: 90px;" />
+                <button type="submit" class="btn btn-success">Add to Cart</button>
+                @Html.ActionLink("Back to Menu", "Index", "Shop", null, new { @class = "btn btn-outline-secondary" })
+            }
+        </div>
+    </div>
+</div>

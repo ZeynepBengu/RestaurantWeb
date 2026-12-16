@@ -1,30 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+﻿using System.Linq;
 using System.Web.Mvc;
+using RestaurantWeb.Models;
 
 namespace RestaurantWeb.Controllers
 {
     public class HomeController : Controller
     {
+        private RestaurantEntities db = new RestaurantEntities();
+
         public ActionResult Index()
         {
-            return View();
-        }
+            var featuredProducts = db.Products
+                .Where(p => p.IsAvailable)
+                .OrderBy(p => p.ProductID)
+                .Take(3)
+                .ToList();
 
-        public ActionResult About()
-        {
-            ViewBag.Message = "Your application description page.";
-
-            return View();
-        }
-
-        public ActionResult Contact()
-        {
-            ViewBag.Message = "Your contact page.";
-
-            return View();
+            ViewBag.AvailableTables = db.RestaurantTables.Count(t => t.IsAvailable);
+            return View(featuredProducts);
         }
     }
 }

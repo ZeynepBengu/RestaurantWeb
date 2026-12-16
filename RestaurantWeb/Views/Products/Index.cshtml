@@ -1,0 +1,50 @@
+﻿<!-- Views/Products/Index.cshtml -->
+@model IEnumerable<RestaurantWeb.Models.Product>
+@{ ViewBag.Title = "Manage Menu"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Manage Menu Items</h2>
+    @Html.ActionLink("+ Add Dish", "Create", "Products", null, new { @class = "btn btn-success" })
+</div>
+
+<table class="table table-bordered table-striped bg-white align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Available</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.ProductID</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(p.ImagePath))
+                    {
+                        <img src="@Url.Content(p.ImagePath)" style="width:60px; height:45px; object-fit:cover;" class="rounded" />
+                    }
+                    else
+                    {
+                        <span class="text-muted small">No Photo</span>
+                    }
+                </td>
+                <td>@p.ProductName</td>
+                <td>@p.Category</td>
+                <td>@p.Price.ToString("N2") TL</td>
+                <td>@p.StockQuantity</td>
+                <td>@(p.IsAvailable ? "Yes" : "No")</td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = p.ProductID }, new { @class = "btn btn-warning btn-sm" })
+                    @Html.ActionLink("Delete", "Delete", new { id = p.ProductID }, new { @class = "btn btn-danger btn-sm" })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

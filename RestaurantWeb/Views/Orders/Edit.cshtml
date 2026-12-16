@@ -1,0 +1,34 @@
+﻿<!-- Views/Orders/Edit.cshtml -->
+@model RestaurantWeb.Models.Order
+@{ ViewBag.Title = "Edit Order"; }
+
+<h2>Edit Order #@Model.OrderID</h2>
+@using (Html.BeginForm("Edit", "Orders", FormMethod.Post, new { @class = "card p-4 shadow-sm col-md-6" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.OrderID)
+    @Html.HiddenFor(m => m.CustomerID)
+
+    <p><strong>Customer:</strong> @ViewBag.CustomerName</p>
+    <div class="mb-3">
+        <label class="form-label">Dish</label>
+        @Html.DropDownListFor(m => m.ProductID, (IEnumerable<SelectListItem>)ViewBag.Products, new { @class = "form-select" })
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Quantity</label>
+        @Html.TextBoxFor(m => m.Quantity, new { @class = "form-control", type = "number", min = "1" })
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Address / Table</label>
+        @Html.TextAreaFor(m => m.Address, new { @class = "form-control", rows = "2" })
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Status</label>
+        @Html.DropDownListFor(m => m.Status, new SelectList(new[] { "Pending", "Preparing", "Completed", "Cancelled" }, Model.Status), new { @class = "form-select" })
+    </div>
+    <div class="form-check mb-3">
+        @Html.CheckBoxFor(m => m.IsGift, new { @class = "form-check-input" })
+        <label class="form-check-label">Special Note / Gift</label>
+    </div>
+    <button type="submit" class="btn btn-warning">Update Order</button>
+}

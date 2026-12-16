@@ -1,0 +1,16 @@
+﻿<!-- Views/Tables/Delete.cshtml -->
+@model RestaurantWeb.Models.RestaurantTable
+@{ ViewBag.Title = "Delete Table"; }
+
+<div class="card border-danger col-md-5 shadow-sm">
+    <div class="card-header bg-danger text-white fw-bold">Delete Table @Model.TableNumber?</div>
+    <div class="card-body">
+        <p>Capacity: @Model.Capacity Guests | Zone: @Model.Location</p>
+        @using (Html.BeginForm("Delete", "Tables", new { id = Model.TableID }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            @Html.ActionLink("Cancel", "Index", "Tables", null, new { @class = "btn btn-secondary" })
+        }
+    </div>
+</div>
