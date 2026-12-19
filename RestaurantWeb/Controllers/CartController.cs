@@ -161,5 +161,33 @@ namespace RestaurantWeb.Controllers
 
             return View(orders);
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult CancelByCustomer(int id)
+        {
+            if (Session["CustomerID"] == null)
+            {
+                return RedirectToAction("SignIn", "CustomerAccount");
+            }
+
+            int customerId = (int)Session["CustomerID"];
+            var order = db.Orders.FirstOrDefault(o => o.OrderID == id && o.CustomerID == customerId);
+
+            if (order != null && order.Status == "Pending")
+            {
+                order.Status = "Cancelled";
+
+                // Checkout sirasinda dusulen stogu geri ekle
+                var product = db.Products.Find(order.ProductID);
+                if (product != null)
+                {
+                    product.StockQuantity += order.Quantity;
+                }
+
+                db.SaveChanges();
+            }
+
+            return RedirectToAction("MyOrders");
+        }
     }
 }

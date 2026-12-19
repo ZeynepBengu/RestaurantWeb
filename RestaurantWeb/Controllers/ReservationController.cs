@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Data.Entity;
+using System.Globalization;
 using System.Linq;
 using System.Web.Mvc;
 using RestaurantWeb.Models;
@@ -12,13 +14,48 @@ namespace RestaurantWeb.Controllers
 
         private void LoadTablesDropdown(int? selectedId = null)
         {
-            var availableTables = db.RestaurantTables
-                .Where(t => t.IsAvailable)
-                .OrderBy(t => t.TableNumber)
+            var allTables = db.RestaurantTables
+                .OrderBy(t => t.Capacity)
+                .ThenBy(t => t.TableNumber)
                 .ToList();
 
-            ViewBag.Tables = new SelectList(availableTables, "TableID", "TableNumber", selectedId);
-            ViewBag.TableDetails = availableTables;
+            var activeTables = allTables.Where(t => t.IsAvailable).ToList();
+
+            ViewBag.Tables = new SelectList(activeTables, "TableID", "TableNumber", selectedId);
+            ViewBag.TableDetails = allTables;
+
+            // Bugun ve sonrasi icin iptal edilmemis tum dolu masa-tarih-saat kayitlari
+            DateTime today = DateTime.Today;
+            var bookedSlots = db.Reservations
+                .Where(r => r.Status != "Cancelled" && DbFunctions.TruncateTime(r.ReservationDate) >= today)
+                .Select(r => new
+                {
+                    r.TableID,
+                    r.ReservationDate,
+                    r.TimeSlot
+                })
+                .ToList()
+                .Select(r => r.TableID + "|" + r.ReservationDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "|" + (r.TimeSlot ?? "").Trim())
+                .Distinct()
+                .ToList();
+
+            ViewBag.BookedSlots = bookedSlots;
+        }
+
+        // Kisi sayisina gore uygun tek masa kapasitesi
+        private int GetRequiredTableCapacity(int guestCount)
+        {
+            if (guestCount <= 2) return 2;
+            if (guestCount <= 4) return 4;
+            if (guestCount <= 6) return 6;
+            return 8; // 7, 8, 9 ve 10 kisi icin 8 kisilik masalar
+        }
+
+        // 1, 3, 5, 7, 9 ve 10 kisi icin masa secimi zorunlu degil
+        private bool IsTableSelectionOptional(int guestCount)
+        {
+            return guestCount == 1 || guestCount == 3 || guestCount == 5
+                || guestCount == 7 || guestCount == 9 || guestCount == 10;
         }
 
         // MUSTERI: Yeni Rezervasyon Formu
@@ -47,49 +84,149 @@ namespace RestaurantWeb.Controllers
                 return RedirectToAction("SignIn", "CustomerAccount");
             }
 
-            var table = db.RestaurantTables.Find(input.TableID);
-            if (table == null || !table.IsAvailable)
+            string rawTableId = Request.Form["TableID"];
+            bool tableLeftEmpty = string.IsNullOrWhiteSpace(rawTableId);
+            bool optionalTable = IsTableSelectionOptional(input.GuestCount);
+
+            if (optionalTable && tableLeftEmpty)
             {
-                ModelState.AddModelError("TableID", "Please select a valid available table.");
+                ModelState.Remove("TableID");
             }
 
+            // 1) Kisi sayisi siniri: 1 - 10 arasi
+            if (input.GuestCount < 1 || input.GuestCount > 10)
+            {
+                ModelState.AddModelError("GuestCount", "Number of guests must be between 1 and 10.");
+            }
+
+            // 2) Not alani uzunluk kontrolu (EDMX MaxLength = 250)
+            if (!string.IsNullOrEmpty(input.Notes) && input.Notes.Length > 250)
+            {
+                ModelState.AddModelError("Notes", "Notes cannot exceed 250 characters.");
+            }
+
+            // 3) Gecmis tarih kontrolu
             if (input.ReservationDate.Date < DateTime.Today)
             {
                 ModelState.AddModelError("ReservationDate", "Reservation date cannot be in the past.");
             }
 
-            if (string.IsNullOrWhiteSpace(input.TimeSlot))
+            // 4) Saat dilimi kontrolu
+            string cleanTimeSlot = (input.TimeSlot ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(cleanTimeSlot))
             {
                 ModelState.AddModelError("TimeSlot", "Please select a time slot.");
             }
 
-            if (table != null && (input.GuestCount < 1 || input.GuestCount > table.Capacity))
-            {
-                ModelState.AddModelError("GuestCount", "Guest count must be between 1 and " + table.Capacity + " for this table.");
-            }
+            bool hasValidDateAndTime = input.ReservationDate.Date >= DateTime.Today
+                                       && !string.IsNullOrWhiteSpace(cleanTimeSlot);
+            DateTime targetDate = input.ReservationDate.Date;
 
-            // Ayni masa, tarih ve saat diliminde baska aktif rezervasyon var mi?
-            bool alreadyBooked = db.Reservations.Any(r =>
-                r.TableID == input.TableID &&
-                r.ReservationDate == input.ReservationDate &&
-                r.TimeSlot == input.TimeSlot &&
-                r.Status != "Cancelled");
-
-            if (alreadyBooked)
+            // 5) Masa secimi veya otomatik atama
+            RestaurantTable table = null;
+            if (input.GuestCount >= 1 && input.GuestCount <= 10)
             {
-                ModelState.AddModelError("", "This table is already reserved for the selected date and time.");
+                int requiredCapacity = GetRequiredTableCapacity(input.GuestCount);
+
+                if (optionalTable && tableLeftEmpty)
+                {
+                    if (hasValidDateAndTime)
+                    {
+                        var bookedIds = db.Reservations
+                            .Where(r => DbFunctions.TruncateTime(r.ReservationDate) == targetDate
+                                     && r.TimeSlot == cleanTimeSlot
+                                     && r.Status != "Cancelled")
+                            .Select(r => r.TableID)
+                            .Distinct()
+                            .ToList();
+
+                        // Kullanicinin onayi olmadan VIP ucreti yansimamasi icin once standart (ucretsiz) bos masa secilir
+                        table = db.RestaurantTables
+                            .Where(t => t.IsAvailable
+                                     && t.Capacity == requiredCapacity
+                                     && t.ReservationFee == 0
+                                     && !bookedIds.Contains(t.TableID))
+                            .OrderBy(t => t.TableNumber)
+                            .FirstOrDefault();
+
+                        if (table == null)
+                        {
+                            ModelState.AddModelError(
+                                "TableID",
+                                "No standard " + requiredCapacity + "-person table is available for the selected date and time. Please select an available VIP table manually or choose another time slot."
+                            );
+                        }
+                    }
+                }
+                else if (tableLeftEmpty)
+                {
+                    ModelState.Remove("TableID");
+                    ModelState.AddModelError("TableID", "Please select an available " + requiredCapacity + "-person table.");
+                }
+                else
+                {
+                    table = db.RestaurantTables.Find(input.TableID);
+                    if (table == null || !table.IsAvailable)
+                    {
+                        ModelState.AddModelError("TableID", "Selected table is not available.");
+                    }
+                    else if (table.Capacity != requiredCapacity)
+                    {
+                        ModelState.AddModelError(
+                            "TableID",
+                            "For " + input.GuestCount + " guest(s), you must select a " + requiredCapacity + "-person table."
+                        );
+                    }
+                    else if (hasValidDateAndTime)
+                    {
+                        bool alreadyBooked = db.Reservations.Any(r =>
+                            r.TableID == input.TableID &&
+                            DbFunctions.TruncateTime(r.ReservationDate) == targetDate &&
+                            r.TimeSlot == cleanTimeSlot &&
+                            r.Status != "Cancelled");
+
+                        if (alreadyBooked)
+                        {
+                            ModelState.AddModelError("TableID", "This table is already reserved for the selected date and time.");
+                        }
+                    }
+                }
             }
 
             if (!ModelState.IsValid)
             {
-                LoadTablesDropdown(input.TableID);
+                LoadTablesDropdown(tableLeftEmpty ? (int?)null : input.TableID);
                 return View(input);
             }
 
-            input.CustomerID = (int)Session["CustomerID"];
-            input.Status = "Pending";
+            string finalNotes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+            if (optionalTable && tableLeftEmpty)
+            {
+                string autoTag = "[Auto-assigned table]";
+                if (finalNotes == null)
+                {
+                    finalNotes = autoTag;
+                }
+                else if (finalNotes.Length + 3 + autoTag.Length <= 250)
+                {
+                    finalNotes = finalNotes + " | " + autoTag;
+                }
+            }
 
-            db.Reservations.Add(input);
+            // Ucret, Status ve CustomerID her zaman sunucu tarafinda atanir
+            var reservation = new Reservation
+            {
+                CustomerID = (int)Session["CustomerID"],
+                TableID = table.TableID,
+                ReservationDate = targetDate,
+                TimeSlot = cleanTimeSlot,
+                GuestCount = input.GuestCount,
+                Notes = finalNotes,
+                Status = "Pending",
+                ReservationFee = table.ReservationFee
+            };
+
+            db.Reservations.Add(reservation);
             db.SaveChanges();
 
             return RedirectToAction("MyReservations");

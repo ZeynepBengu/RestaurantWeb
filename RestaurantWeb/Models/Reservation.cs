@@ -22,6 +22,7 @@ namespace RestaurantWeb.Models
         public string Status { get; set; }
         public int CustomerID { get; set; }
         public int TableID { get; set; }
+        public decimal ReservationFee { get; set; }
     
         public virtual Customer Customer { get; set; }
         public virtual RestaurantTable RestaurantTable { get; set; }
