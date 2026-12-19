@@ -3,7 +3,7 @@
 @using System.Linq
 
 @{
-    ViewBag.Title = "Book a Table";
+    ViewBag.Title = "Reservation";
     var tables = ViewBag.TableDetails as System.Collections.Generic.List<RestaurantWeb.Models.RestaurantTable>
                  ?? new System.Collections.Generic.List<RestaurantWeb.Models.RestaurantTable>();
     var bookedSlots = ViewBag.BookedSlots as System.Collections.Generic.List<string>
@@ -24,7 +24,7 @@
     var bookedJson = System.Web.Helpers.Json.Encode(bookedSlots);
 }
 
-<h2 class="mb-3">Book a Table</h2>
+<h2 class="mb-3">Reservation</h2>
 
 <div class="row g-4">
     <div class="col-md-5">
