@@ -15,7 +15,7 @@
                 @foreach (var p in Model)
                 {
                     <li class="list-group-item d-flex justify-content-between">
-                        <span>@p.ProductName (x@qty[p.ProductID])</span>
+                        <span>@p.ProductName (x@(qty[p.ProductID]))</span>
                         <strong>@((p.Price * qty[p.ProductID]).ToString("N2")) TL</strong>
                     </li>
                 }

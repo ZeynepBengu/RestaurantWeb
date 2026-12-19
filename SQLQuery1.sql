@@ -42,7 +42,7 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Products WHERE ProductName = N'Baked Rice Puddi
     INSERT INTO dbo.Products (ProductName, Price, ImagePath, Category, Description, Ingredients, WeightGrams, StockQuantity, IsAvailable)
     VALUES (N'Baked Rice Pudding', 115.00, NULL, N'Desserts', N'Creamy oven-baked Turkish rice pudding with a caramelized top, lightly garnished with crushed hazelnuts.', N'Whole milk, rice, sugar, starch, egg yolk, vanilla, hazelnuts', 220, 20, 1);
 
-IF NOT EXISTS (SELECT 1 FROM dbo.Products WHERE ProductName = N'Turnip Juice')
+IF NOT EXISTS (SELECT 1 FROM dbo.Products WHERE ProductName = N'Salgam Juice')
     INSERT INTO dbo.Products (ProductName, Price, ImagePath, Category, Description, Ingredients, WeightGrams, StockQuantity, IsAvailable)
     VALUES (N'Salgam Juice', 35.00, NULL, N'Drinks', N'Chilled traditional fermented purple carrot and turnip drink, a classic pairing for Adana kebabs.', N'Purple carrot, turnip, bulgur flour, water, rock salt', 300, 45, 1);
 
@@ -53,5 +53,29 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Products WHERE ProductName = N'Homemade Lemonad
 IF NOT EXISTS (SELECT 1 FROM dbo.Products WHERE ProductName = N'Turkish Tea')
     INSERT INTO dbo.Products (ProductName, Price, ImagePath, Category, Description, Ingredients, WeightGrams, StockQuantity, IsAvailable)
     VALUES (N'Turkish Tea', 25.00, NULL, N'Drinks', N'Freshly brewed aromatic Rize black tea served hot in a traditional tulip-shaped glass.', N'Black tea leaves, filtered water', 120, 100, 1);
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Products WHERE ProductName = N'Chicken Skewers')
+    INSERT INTO dbo.Products (ProductName, Price, ImagePath, Category, Description, Ingredients, WeightGrams, StockQuantity, IsAvailable)
+    VALUES (N'Chicken Skewers', 230.00, NULL, N'Main Courses', N'Tender marinated chicken thigh cubes grilled on skewers, served with bulgur pilaf, grilled peppers, and tomatoes.', N'Chicken thigh, yogurt, tomato paste, pepper paste, olive oil, garlic, paprika, bulgur, pepper, tomato', 300, 25, 1);
+
+-- Resim yollarini ayarla (dosyalar: RestaurantWeb/Content/ProductImages)
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/adana-kebab.jpg'         WHERE ProductName = N'Adana Kebab';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/lentil-soup.jpg'         WHERE ProductName = N'Lentil Soup';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/kunefe.jpg'              WHERE ProductName = N'Kunefe';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/ayran.jpg'               WHERE ProductName = N'Ayran';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/tomato-soup.jpg'         WHERE ProductName = N'Tomato Soup';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/ezogelin-soup.jpg'       WHERE ProductName = N'Ezogelin Soup';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/chicken-noodle-soup.jpg' WHERE ProductName = N'Chicken Noodle Soup';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/hummus.jpg'              WHERE ProductName = N'Hummus';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/shepherd-salad.jpg'      WHERE ProductName = N'Shepherd Salad';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/iskender-kebab.jpg'      WHERE ProductName = N'Iskender Kebab';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/grilled-meatballs.jpg'   WHERE ProductName = N'Grilled Meatballs';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/lahmacun.jpg'            WHERE ProductName = N'Lahmacun';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/pistachio-baklava.jpg'   WHERE ProductName = N'Pistachio Baklava';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/baked-rice-pudding.jpg'  WHERE ProductName = N'Baked Rice Pudding';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/turnip-juice.jpg'        WHERE ProductName = N'Salgam Juice';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/homemade-lemonade.jpg'   WHERE ProductName = N'Homemade Lemonade';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/turkish-tea.jpg'         WHERE ProductName = N'Turkish Tea';
+UPDATE dbo.Products SET ImagePath = N'~/Content/ProductImages/chicken-skewers.jpg'     WHERE ProductName = N'Chicken Skewers';
 
 SELECT COUNT(*) AS ToplamUrun FROM dbo.Products;
