@@ -19,6 +19,7 @@ else
                 <th>Qty</th>
                 <th>Address / Table</th>
                 <th>Status</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -33,6 +34,17 @@ else
                         <span class="badge @(o.Status == "Completed" ? "bg-success" : o.Status == "Preparing" ? "bg-info text-dark" : o.Status == "Cancelled" ? "bg-danger" : "bg-warning text-dark")">
                             @o.Status
                         </span>
+                    </td>
+                    <td>
+                        @if (o.Status == "Pending")
+                        {
+                            using (Html.BeginForm("CancelByCustomer", "Cart", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.Hidden("id", o.OrderID)
+                                <button type="submit" class="btn btn-outline-danger btn-sm confirm-action">Cancel</button>
+                            }
+                        }
                     </td>
                 </tr>
             }
