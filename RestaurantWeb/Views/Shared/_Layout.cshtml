@@ -1,40 +1,102 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - ASP.NET Uygulamam</title>
-    @Styles.Render("~/Content/css")
-    @Scripts.Render("~/bundles/modernizr")
+    <title>@ViewBag.Title - No 13 Restaurant</title>
+    <link href="@Url.Content("~/Content/bootstrap.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/site-custom.css")" rel="stylesheet" />
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
         <div class="container">
-            @Html.ActionLink("Uygulama adı", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
-            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Gezintiyi aç/kapat" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
+            @Html.ActionLink("No 13 Restaurant", "Index", "Home", null, new { @class = "navbar-brand fw-bold" })
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li>@Html.ActionLink("Giriş", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Hakkında", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Kişi", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        @Html.ActionLink("Menu", "Index", "Shop", null, new { @class = "nav-link" })
+                    </li>
+
+                    @if (Session["CustomerID"] != null)
+                    {
+                        var cartList = Session["Cart"] as System.Collections.Generic.List<int>;
+                        int cartCount = cartList != null ? cartList.Count : 0;
+
+                        <li class="nav-item">
+                            @Html.ActionLink("Book a Table", "Create", "Reservation", null, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("My Reservations", "MyReservations", "Reservation", null, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("My Cart (" + cartCount + ")", "Index", "Cart", null, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("My Orders", "MyOrders", "Cart", null, new { @class = "nav-link" })
+                        </li>
+                    }
+                    else if (Session["AdminID"] != null)
+                    {
+                        <li class="nav-item">
+                            @Html.ActionLink("Dashboard", "Dashboard", "Orders", null, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("Manage Orders", "Index", "Orders", null, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("Manage Reservations", "Manage", "Reservation", null, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("Manage Menu", "Index", "Products", null, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("Manage Tables", "Index", "Tables", null, new { @class = "nav-link" })
+                        </li>
+                    }
                 </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    @if (Session["CustomerID"] != null)
+                    {
+                        <span class="text-light small me-2">Hello, @Session["CustomerName"]</span>
+                        using (Html.BeginForm("SignOut", "CustomerAccount", FormMethod.Post, new { @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-light btn-sm">Sign Out</button>
+                        }
+                    }
+                    else if (Session["AdminID"] != null)
+                    {
+                        <span class="badge bg-warning text-dark me-2">Admin: @Session["AdminUsername"]</span>
+                        using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+                        }
+                    }
+                    else
+                    {
+                        @Html.ActionLink("Sign In", "SignIn", "CustomerAccount", null, new { @class = "btn btn-outline-light btn-sm" })
+                        @Html.ActionLink("Sign Up", "SignUp", "CustomerAccount", null, new { @class = "btn btn-success btn-sm" })
+                        @Html.ActionLink("Admin", "Login", "Account", null, new { @class = "btn btn-warning btn-sm" })
+                    }
+                </div>
             </div>
         </div>
     </nav>
-    <div class="container body-content">
+
+    <div class="container pb-5">
         @RenderBody()
-        <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - ASP.NET Uygulamam</p>
-        </footer>
     </div>
 
-    @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/bootstrap")
-    @RenderSection("scripts", required: false)
+    <footer class="bg-dark text-light text-center py-3 mt-auto">
+        <small>&copy; 2026 No 13 Restaurant Reservation &amp; Ordering System - CIF205</small>
+    </footer>
+
+    <script src="@Url.Content("~/Scripts/bootstrap.bundle.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/site-custom.js")"></script>
 </body>
 </html>

@@ -1,0 +1,347 @@
+﻿@model RestaurantWeb.Models.Reservation
+@using System.Globalization
+@using System.Linq
+
+@{
+    ViewBag.Title = "Reservation";
+    var tables = ViewBag.TableDetails as System.Collections.Generic.List<RestaurantWeb.Models.RestaurantTable>
+                 ?? new System.Collections.Generic.List<RestaurantWeb.Models.RestaurantTable>();
+    var bookedSlots = ViewBag.BookedSlots as System.Collections.Generic.List<string>
+                      ?? new System.Collections.Generic.List<string>();
+    var selectedTableId = (Model != null && Model.TableID > 0) ? Model.TableID.ToString() : "";
+    var initialGuests = (Model != null && Model.GuestCount > 0) ? Model.GuestCount : 2;
+    var initialCap = initialGuests <= 2 ? 2 : (initialGuests <= 4 ? 4 : (initialGuests <= 6 ? 6 : 8));
+
+    var tablesJson = System.Web.Helpers.Json.Encode(tables.Select(t => new
+    {
+        id = t.TableID.ToString(),
+        capacity = t.Capacity,
+        fee = t.ReservationFee.ToString("0.00", CultureInfo.InvariantCulture),
+        active = t.IsAvailable,
+        text = t.TableNumber + " (" + t.Capacity + " Guests - " + t.Location + ")" +
+               (t.ReservationFee > 0 ? " - VIP Fee: " + t.ReservationFee.ToString("N2", CultureInfo.InvariantCulture) + " TL" : "")
+    }));
+    var bookedJson = System.Web.Helpers.Json.Encode(bookedSlots);
+}
+
+<h2 class="mb-3">Reservation</h2>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card p-4 shadow-sm">
+            @using (Html.BeginForm("Create", "Reservation", FormMethod.Post, new { id = "reservationForm" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(false, "", new { @class = "text-danger mb-2" })
+
+                <div class="mb-3">
+                    <label for="GuestCount" class="form-label">Number of Guests (Max 10)</label>
+                    @Html.TextBoxFor(m => m.GuestCount, new { @class = "form-control", type = "number", min = "1", max = "10", step = "1", id = "GuestCount", required = "required" })
+                    <div id="guestMessage" class="alert mt-2 mb-0 py-2 small" style="display:none;"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="Notes" class="form-label">Special Notes (Optional)</label>
+                    @Html.TextAreaFor(m => m.Notes, new { @class = "form-control", rows = "2", maxlength = "250", id = "Notes", placeholder = "e.g. 7 guests (extra chair request), window seat, birthday..." })
+                    <small class="text-muted">Max 250 characters.</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="TableID" class="form-label" id="tableLabel">Select Table</label>
+                    <select id="TableID" name="TableID" class="form-select" data-selected="@selectedTableId">
+                        <option value="">Choose an available table</option>
+                        @foreach (var t in tables.Where(x => x.IsAvailable && x.Capacity == initialCap))
+                        {
+                            var feeText = t.ReservationFee > 0
+                                ? " - VIP Fee: " + t.ReservationFee.ToString("N2", CultureInfo.InvariantCulture) + " TL"
+                                : "";
+                            <option value="@t.TableID" @(selectedTableId == t.TableID.ToString() ? "selected" : "")>
+                                @(t.TableNumber + " (" + t.Capacity + " Guests - " + t.Location + ")" + feeText + " - Available")
+                            </option>
+                        }
+                    </select>
+                    <div id="feeNotice" class="alert alert-warning mt-2 mb-0 py-2 small" style="display:none;">
+                        Selected VIP table reservation fee: <strong id="feeAmount">0.00</strong> TL
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="ReservationDate" class="form-label">Reservation Date</label>
+                    @Html.TextBoxFor(m => m.ReservationDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", id = "ReservationDate", min = DateTime.Today.ToString("yyyy-MM-dd"), required = "required" })
+                </div>
+
+                <div class="mb-3">
+                    <label for="TimeSlot" class="form-label">Time Slot</label>
+                    @Html.DropDownListFor(m => m.TimeSlot, new SelectList(new[] { "12:00", "14:00", "18:00", "19:30", "21:00" }), "Select time", new { @class = "form-select", id = "TimeSlot", required = "required" })
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn btn-success w-100">Confirm Reservation</button>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card p-4 shadow-sm">
+            <h5>Available Tables Overview</h5>
+            <p class="text-muted small mb-2" id="availabilityHint">Select a reservation date and time slot to check live availability.</p>
+            <table class="table table-sm table-bordered mt-2" id="tablesOverview">
+                <thead class="table-light">
+                    <tr>
+                        <th>Table</th>
+                        <th>Capacity</th>
+                        <th>Zone</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in tables)
+                    {
+                        <tr data-table-id="@t.TableID"
+                            data-capacity="@t.Capacity"
+                            data-active="@(t.IsAvailable ? "1" : "0")">
+                            <td><strong>@t.TableNumber</strong></td>
+                            <td>@t.Capacity Guests</td>
+                            <td>@t.Location</td>
+                            <td>
+                                @if (t.ReservationFee > 0)
+                                {
+                                    <span class="badge bg-warning text-dark">@t.ReservationFee.ToString("N2", CultureInfo.InvariantCulture) TL</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Free</span>
+                                }
+                            </td>
+                            <td class="status-cell">
+                                @if (t.IsAvailable)
+                                {
+                                    <span class="badge bg-success">Available</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Not Available</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="tablesData">@Html.Raw(tablesJson)</script>
+<script type="application/json" id="bookedData">@Html.Raw(bookedJson)</script>
+
+<script>
+        (function () {
+            var form = document.getElementById("reservationForm");
+            var guestInput = document.getElementById("GuestCount");
+            var guestMessage = document.getElementById("guestMessage");
+            var tableLabel = document.getElementById("tableLabel");
+            var tableSelect = document.getElementById("TableID");
+            var dateInput = document.getElementById("ReservationDate");
+            var timeSelect = document.getElementById("TimeSlot");
+            var feeNotice = document.getElementById("feeNotice");
+            var feeAmount = document.getElementById("feeAmount");
+            var submitBtn = document.getElementById("submitBtn");
+            var availabilityHint = document.getElementById("availabilityHint");
+            var overviewRows = Array.prototype.slice.call(document.querySelectorAll("#tablesOverview tbody tr"));
+
+            var allTables = [];
+            var bookedSet = {};
+            try {
+                allTables = JSON.parse((document.getElementById("tablesData") || {}).textContent || "[]");
+                var bookedArr = JSON.parse((document.getElementById("bookedData") || {}).textContent || "[]");
+                bookedArr.forEach(function (item) {
+                    if (item) bookedSet[item] = true;
+                });
+            } catch (err) {
+                if (window.console) console.error("Table data parse error:", err);
+            }
+
+            function getRequiredCapacity(guests) {
+                if (guests <= 2) return 2;
+                if (guests <= 4) return 4;
+                if (guests <= 6) return 6;
+                return 8;
+            }
+
+            function isTableOptional(guests) {
+                return guests === 1 || guests === 3 || guests === 5 || guests === 7 || guests === 9 || guests === 10;
+            }
+
+            function isTableFree(tableId, active) {
+                if (!active) return false;
+                var dateVal = dateInput ? dateInput.value : "";
+                var timeVal = (timeSelect && timeSelect.value) ? timeSelect.value.trim() : "";
+                if (dateVal && timeVal) {
+                    return !bookedSet[tableId + "|" + dateVal + "|" + timeVal];
+                }
+                return true;
+            }
+
+            function updateOverviewTable(requiredCapacity) {
+                if (availabilityHint) {
+                    var dateVal = dateInput ? dateInput.value : "";
+                    var timeVal = (timeSelect && timeSelect.value) ? timeSelect.value.trim() : "";
+                    availabilityHint.textContent = (dateVal && timeVal)
+                        ? "Showing availability for " + dateVal + " at " + timeVal + "."
+                        : "Select a reservation date and time slot to check live availability.";
+                }
+
+                overviewRows.forEach(function (row) {
+                    var tableId = row.getAttribute("data-table-id");
+                    var cap = parseInt(row.getAttribute("data-capacity"), 10);
+                    var active = row.getAttribute("data-active") === "1";
+                    var free = isTableFree(tableId, active);
+                    var statusCell = row.querySelector(".status-cell");
+
+                    if (statusCell) {
+                        statusCell.innerHTML = free
+                            ? '<span class="badge bg-success">Available</span>'
+                            : '<span class="badge bg-danger">Not Available</span>';
+                    }
+
+                    row.classList.remove("table-success", "table-danger", "text-muted");
+                    if (requiredCapacity === null) return;
+
+                    if (cap === requiredCapacity) {
+                        row.classList.add(free ? "table-success" : "table-danger");
+                    } else {
+                        row.classList.add("text-muted");
+                    }
+                });
+            }
+
+            function updateFeeNotice() {
+                if (!feeNotice || !feeAmount || !tableSelect) return;
+                var opt = tableSelect.options[tableSelect.selectedIndex];
+                var fee = (opt && opt.value) ? (parseFloat(opt.getAttribute("data-fee")) || 0) : 0;
+                if (fee > 0) {
+                    feeAmount.textContent = fee.toFixed(2);
+                    feeNotice.style.display = "block";
+                } else {
+                    feeNotice.style.display = "none";
+                }
+            }
+
+            function setGuestAlert(text, className) {
+                if (!guestMessage) return;
+                guestMessage.className = "alert mt-2 mb-0 py-2 small " + className;
+                guestMessage.textContent = text;
+                guestMessage.style.display = "block";
+            }
+
+            function refreshForm(keepValue) {
+                if (!guestInput || !tableSelect) return;
+                var raw = guestInput.value.trim();
+
+                if (guestMessage) guestMessage.style.display = "none";
+                if (feeNotice) feeNotice.style.display = "none";
+
+                tableSelect.innerHTML = "";
+                var placeholder = document.createElement("option");
+                placeholder.value = "";
+                placeholder.textContent = "Choose an available table";
+                tableSelect.appendChild(placeholder);
+
+                if (raw === "" || !/^-?\d+$/.test(raw)) {
+                    if (submitBtn) submitBtn.disabled = true;
+                    tableSelect.required = false;
+                    if (tableLabel) tableLabel.textContent = "Select Table";
+                    updateOverviewTable(null);
+                    setGuestAlert("Please enter a whole number between 1 and 10.", "alert-info");
+                    return;
+                }
+
+                var guests = parseInt(raw, 10);
+
+                if (guests < 1 || guests > 10) {
+                    if (submitBtn) submitBtn.disabled = true;
+                    tableSelect.required = false;
+                    if (tableLabel) tableLabel.textContent = "Select Table";
+                    updateOverviewTable(null);
+                    setGuestAlert(
+                        guests > 10
+                            ? "Maximum 10 guests are allowed per reservation. Reservations for more than 10 guests cannot be accepted."
+                            : "Number of guests must be at least 1.",
+                        "alert-danger"
+                    );
+                    return;
+                }
+
+                if (submitBtn) submitBtn.disabled = false;
+                var requiredCapacity = getRequiredCapacity(guests);
+                var optional = isTableOptional(guests);
+
+                tableSelect.required = !optional;
+                if (tableLabel) tableLabel.textContent = optional ? "Select Table (Optional)" : "Select Table (Required)";
+                placeholder.textContent = optional
+                    ? "Optional - Leave blank for automatic assignment"
+                    : "Choose an available table";
+
+                updateOverviewTable(requiredCapacity);
+
+                if (guests > 8) {
+                    setGuestAlert(
+                        "Our largest single table seats 8 guests. Selecting a table is optional for " + guests + " guests — leave it blank for automatic assignment of a standard 8-person table. Please add your extra chair/table request in the notes field below.",
+                        "alert-warning"
+                    );
+                } else if (optional) {
+                    setGuestAlert(
+                        "We don't have a " + guests + "-person table. Selecting a table is optional — you can leave it blank for automatic assignment or choose an available " + requiredCapacity + "-person table below.",
+                        "alert-info"
+                    );
+                }
+
+                allTables.forEach(function (t) {
+                    if (t.capacity === requiredCapacity) {
+                        var free = isTableFree(t.id, t.active);
+                        var opt = document.createElement("option");
+                        opt.value = t.id;
+                        opt.textContent = t.text + " - " + (free ? "Available" : "Not Available");
+                        opt.setAttribute("data-fee", t.fee);
+                        opt.disabled = !free;
+                        if (keepValue && t.id === keepValue && free) {
+                            opt.selected = true;
+                        }
+                        tableSelect.appendChild(opt);
+                    }
+                });
+
+                updateFeeNotice();
+            }
+
+            if (guestInput) {
+                guestInput.addEventListener("input", function () { refreshForm(tableSelect.value); });
+                guestInput.addEventListener("change", function () { refreshForm(tableSelect.value); });
+                guestInput.addEventListener("keyup", function () { refreshForm(tableSelect.value); });
+            }
+            if (dateInput) {
+                dateInput.addEventListener("input", function () { refreshForm(tableSelect.value); });
+                dateInput.addEventListener("change", function () { refreshForm(tableSelect.value); });
+            }
+            if (timeSelect) timeSelect.addEventListener("change", function () { refreshForm(tableSelect.value); });
+            if (tableSelect) tableSelect.addEventListener("change", updateFeeNotice);
+
+            if (form) {
+                form.addEventListener("submit", function (e) {
+                    var raw = guestInput.value.trim();
+                    var guests = parseInt(raw, 10);
+                    if (!/^\d+$/.test(raw) || guests < 1 || guests > 10) {
+                        e.preventDefault();
+                        refreshForm("");
+                        return;
+                    }
+                    if (!isTableOptional(guests) && !tableSelect.value) {
+                        e.preventDefault();
+                        tableSelect.focus();
+                    }
+                });
+            }
+
+            refreshForm(tableSelect.getAttribute("data-selected") || "");
+        })();
+</script>

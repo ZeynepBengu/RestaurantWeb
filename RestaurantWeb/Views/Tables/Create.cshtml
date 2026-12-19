@@ -1,0 +1,28 @@
+﻿<!-- Views/Tables/Create.cshtml -->
+@model RestaurantWeb.Models.RestaurantTable
+@{ ViewBag.Title = "Add Table"; }
+
+<h2>Add Restaurant Table</h2>
+@using (Html.BeginForm("Create", "Tables", FormMethod.Post, new { @class = "card p-4 shadow-sm col-md-5" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+    <div class="mb-3">
+        <label class="form-label">Table Number</label>
+        @Html.TextBoxFor(m => m.TableNumber, new { @class = "form-control", required = "required", placeholder = "T-05" })
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Capacity (Guests)</label>
+        @Html.TextBoxFor(m => m.Capacity, new { @class = "form-control", type = "number", min = "1", max = "20", required = "required" })
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Location / Zone</label>
+        @Html.TextBoxFor(m => m.Location, new { @class = "form-control", placeholder = "Indoor, Terrace, VIP" })
+    </div>
+    <div class="form-check mb-3">
+        @Html.CheckBoxFor(m => m.IsAvailable, new { @class = "form-check-input" })
+        <label class="form-check-label">Available for Reservation</label>
+    </div>
+    <button type="submit" class="btn btn-success">Save Table</button>
+}

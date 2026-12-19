@@ -1,0 +1,50 @@
+﻿@model IEnumerable<RestaurantWeb.ViewModels.OrderViewModel>
+@{
+    ViewBag.Title = "Manage Orders";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>All Orders</h2>
+    @Html.ActionLink("+ New Order", "Create", "Orders", null, new { @class = "btn btn-primary" })
+</div>
+
+<table class="table table-bordered table-striped bg-white align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Dish</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Address / Table</th>
+            <th>Update Status</th>
+            <th>CRUD</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>#@item.OrderID</td>
+                <td>@item.CustomerName</td>
+                <td>@item.ProductName</td>
+                <td>@item.Quantity</td>
+                <td>@item.Total.ToString("N2") TL</td>
+                <td>@item.Address</td>
+                <td>
+                    @using (Html.BeginForm("UpdateStatus", "Orders", FormMethod.Post, new { @class = "d-flex gap-1" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("orderId", item.OrderID)
+                        @Html.DropDownList("status", new SelectList(new[] { "Pending", "Preparing", "Completed", "Cancelled" }, item.Status), new { @class = "form-select form-select-sm" })
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                    }
+                </td>
+                <td class="text-nowrap">
+                    @Html.ActionLink("Edit", "Edit", new { id = item.OrderID }, new { @class = "btn btn-warning btn-sm" })
+                    @Html.ActionLink("Delete", "Delete", new { id = item.OrderID }, new { @class = "btn btn-danger btn-sm" })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

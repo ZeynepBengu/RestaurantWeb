@@ -1,0 +1,39 @@
+﻿<!-- Views/Tables/Index.cshtml -->
+@model IEnumerable<RestaurantWeb.Models.RestaurantTable>
+@{ ViewBag.Title = "Manage Tables"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Restaurant Tables</h2>
+    @Html.ActionLink("+ Add Table", "Create", "Tables", null, new { @class = "btn btn-success" })
+</div>
+
+<table class="table table-bordered table-striped bg-white align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Table Number</th>
+            <th>Capacity</th>
+            <th>Location / Zone</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var t in Model)
+        {
+            <tr>
+                <td><strong>@t.TableNumber</strong></td>
+                <td>@t.Capacity Guests</td>
+                <td>@t.Location</td>
+                <td>
+                    <span class="badge @(t.IsAvailable ? "bg-success" : "bg-secondary")">
+                        @(t.IsAvailable ? "Available" : "Unavailable")
+                    </span>
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = t.TableID }, new { @class = "btn btn-warning btn-sm" })
+                    @Html.ActionLink("Delete", "Delete", new { id = t.TableID }, new { @class = "btn btn-danger btn-sm" })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,13 @@
+﻿@{
+    ViewBag.Title = "Order Confirmed";
+}
+
+<div class="alert alert-success p-4 shadow-sm">
+    <h2 class="alert-heading">Order Received!</h2>
+    <p>Your order has been saved with status <strong>Pending</strong>. You can track its preparation status anytime.</p>
+    <hr />
+    <div class="d-flex gap-2">
+        @Html.ActionLink("Track My Orders", "MyOrders", "Cart", null, new { @class = "btn btn-primary" })
+        @Html.ActionLink("Back to Menu", "Index", "Shop", null, new { @class = "btn btn-outline-dark" })
+    </div>
+</div>

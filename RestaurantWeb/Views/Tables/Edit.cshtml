@@ -1,0 +1,28 @@
+﻿<!-- Views/Tables/Edit.cshtml -->
+@model RestaurantWeb.Models.RestaurantTable
+@{ ViewBag.Title = "Edit Table"; }
+
+<h2>Edit Table @Model.TableNumber</h2>
+@using (Html.BeginForm("Edit", "Tables", FormMethod.Post, new { @class = "card p-4 shadow-sm col-md-5" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.TableID)
+
+    <div class="mb-3">
+        <label class="form-label">Table Number</label>
+        @Html.TextBoxFor(m => m.TableNumber, new { @class = "form-control", required = "required" })
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Capacity (Guests)</label>
+        @Html.TextBoxFor(m => m.Capacity, new { @class = "form-control", type = "number", min = "1", max = "20", required = "required" })
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Location / Zone</label>
+        @Html.TextBoxFor(m => m.Location, new { @class = "form-control" })
+    </div>
+    <div class="form-check mb-3">
+        @Html.CheckBoxFor(m => m.IsAvailable, new { @class = "form-check-input" })
+        <label class="form-check-label">Available for Reservation</label>
+    </div>
+    <button type="submit" class="btn btn-warning">Update Table</button>
+}

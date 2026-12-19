@@ -1,0 +1,18 @@
+﻿<!-- Views/Orders/Delete.cshtml -->
+@model RestaurantWeb.Models.Order
+@{ ViewBag.Title = "Delete Order"; }
+
+<div class="card border-danger col-md-6 shadow-sm">
+    <div class="card-header bg-danger text-white fw-bold">Delete Order #@Model.OrderID?</div>
+    <div class="card-body">
+        <p><strong>Customer:</strong> @ViewBag.CustomerName</p>
+        <p><strong>Dish:</strong> @ViewBag.ProductName</p>
+        <p><strong>Quantity:</strong> @Model.Quantity</p>
+        @using (Html.BeginForm("Delete", "Orders", new { id = Model.OrderID }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            @Html.ActionLink("Cancel", "Index", "Orders", null, new { @class = "btn btn-secondary" })
+        }
+    </div>
+</div>
