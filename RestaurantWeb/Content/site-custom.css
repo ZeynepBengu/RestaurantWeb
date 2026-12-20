@@ -4,7 +4,9 @@
 }
 
 .hero-banner {
-    background: linear-gradient(135deg, #212529 0%, #343a40 100%);
+    /* Ustte yari saydam koyu katman (yazi okunsun diye), altinda restoran fotografi */
+    background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+                url('Images/restaurant-image.jpg') center 70% / cover no-repeat;
     color: #ffffff;
     border-radius: 12px;
     padding: 3rem 2rem;

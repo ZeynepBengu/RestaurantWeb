@@ -20,6 +20,24 @@ namespace RestaurantWeb.Controllers
             return View(featuredProducts);
         }
 
+        // HAKKIMIZDA: giris gerektirmez (Session kontrolu yok), herkes gorebilir
+        public ActionResult About()
+        {
+            // Sayilar sabit yazilmadi, veritabanindan cekiliyor
+            // MSSQL: SELECT COUNT(*) FROM Products WHERE IsAvailable = 1
+            ViewBag.DishCount = db.Products.Count(p => p.IsAvailable);
+            // MSSQL: SELECT DISTINCT Category FROM Products WHERE IsAvailable = 1
+            ViewBag.Categories = db.Products
+                .Where(p => p.IsAvailable && p.Category != null)
+                .Select(p => p.Category)
+                .Distinct()
+                .OrderBy(c => c)
+                .ToList();
+            // MSSQL: SELECT COUNT(*) FROM RestaurantTables
+            ViewBag.TableCount = db.RestaurantTables.Count();
+            return View();
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing) db.Dispose();
