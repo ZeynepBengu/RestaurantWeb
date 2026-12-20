@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewBag.Title - No 13 Restaurant</title>
     <link href="@Url.Content("~/Content/bootstrap.min.css")" rel="stylesheet" />
-    <link href="@Url.Content("~/Content/site-custom.css")" rel="stylesheet" />
+    @* ?v= dosyanin son degisme zamani: CSS degisince tarayici eski kopyayi kullanmaz *@
+    <link href="@Url.Content("~/Content/site-custom.css")?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Content/site-custom.css")).Ticks" rel="stylesheet" />
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
@@ -18,6 +19,9 @@
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
                         @Html.ActionLink("Menu", "Index", "Shop", null, new { @class = "nav-link" })
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink("About Us", "About", "Home", null, new { @class = "nav-link" })
                     </li>
 
                     @if (Session["CustomerID"] != null)

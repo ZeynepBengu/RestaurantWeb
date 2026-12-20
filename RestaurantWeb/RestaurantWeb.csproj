@@ -191,6 +191,7 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\Images\restaurant-image.jpg" />
     <Content Include="Content\site-custom.css" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
