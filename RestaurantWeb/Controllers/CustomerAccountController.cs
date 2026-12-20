@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
 using System.Web.Mvc;
@@ -38,6 +39,24 @@ namespace RestaurantWeb.Controllers
                 return View(customer);
             }
 
+            // E-posta formati: MailAddress gecersiz adreste FormatException firlatir
+            try
+            {
+                var parsed = new MailAddress(customer.Email.Trim());
+                if (parsed.Address != customer.Email.Trim()) throw new FormatException();
+            }
+            catch (FormatException)
+            {
+                ModelState.AddModelError("", "Please enter a valid email address.");
+                return View(customer);
+            }
+
+            if (password.Length < 6)
+            {
+                ModelState.AddModelError("", "Password must have at least 6 characters.");
+                return View(customer);
+            }
+
             if (password != confirmPassword)
             {
                 ModelState.AddModelError("", "Passwords do not match.");
@@ -59,15 +78,18 @@ namespace RestaurantWeb.Controllers
         }
 
         [HttpGet]
-        public ActionResult SignIn()
+        public ActionResult SignIn(string returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult SignIn(string email, string password)
+        public ActionResult SignIn(string email, string password, string returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
+
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
                 ModelState.AddModelError("", "Email and password are required.");
@@ -88,6 +110,12 @@ namespace RestaurantWeb.Controllers
             Session["CustomerID"] = customer.CustomerID;
             Session["CustomerName"] = customer.CustomerName;
 
+            // Sadece site ici adrese yonlendir (disaridan gelen link ile baska siteye gidilmesin)
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
             return RedirectToAction("Index", "Shop");
         }
 
@@ -97,6 +125,12 @@ namespace RestaurantWeb.Controllers
         {
             Session.Clear();
             return RedirectToAction("Index", "Shop");
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) db.Dispose();
+            base.Dispose(disposing);
         }
     }
 }

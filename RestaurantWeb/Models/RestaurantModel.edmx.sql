@@ -6,6 +6,20 @@
 -- Generated from EDMX file: C:\Users\zeyne\source\repos\RestaurantWeb\RestaurantWeb\Models\RestaurantModel.edmx
 -- --------------------------------------------------
 
+-- --------------------------------------------------
+-- KORUMA: Bu script tablolari silip bastan olusturur (tum veri gider).
+-- Veritabaninda tablolar zaten varsa hicbir sey calistirilmaz.
+-- Sadece BOS bir veritabanini sifirdan kurmak icin kullanin.
+-- --------------------------------------------------
+IF OBJECT_ID(N'[dbo].[Products]', 'U') IS NOT NULL
+   OR OBJECT_ID(N'[dbo].[RestaurantTables]', 'U') IS NOT NULL
+   OR OBJECT_ID(N'[dbo].[Customers]', 'U') IS NOT NULL
+BEGIN
+    RAISERROR(N'Tablolar zaten var: veri silinmesin diye script durduruldu. Hicbir sey degismedi.', 16, 1);
+    SET NOEXEC ON;
+END
+GO
+
 SET QUOTED_IDENTIFIER OFF;
 GO
 IF SCHEMA_ID(N'dbo') IS NULL EXECUTE(N'CREATE SCHEMA [dbo]');
@@ -231,3 +245,5 @@ GO
 -- --------------------------------------------------
 -- Script has ended
 -- --------------------------------------------------
+SET NOEXEC OFF;
+GO
