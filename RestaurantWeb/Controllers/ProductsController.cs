@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
@@ -33,18 +34,12 @@ namespace RestaurantWeb.Controllers
             if (string.IsNullOrWhiteSpace(product.ProductName) || product.Price <= 0)
             {
                 ModelState.AddModelError("", "Product name and valid price are required.");
-                return View(product);
             }
+            ValidatePhoto(imageFile);
+            if (!ModelState.IsValid) return View(product);
 
-            if (imageFile != null && imageFile.ContentLength > 0)
-            {
-                string folder = Server.MapPath("~/Content/ProductImages");
-                if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
-                string fileName = Path.GetFileName(imageFile.FileName);
-                string path = Path.Combine(folder, fileName);
-                imageFile.SaveAs(path);
-                product.ImagePath = "~/Content/ProductImages/" + fileName;
-            }
+            string uploaded = SavePhoto(imageFile);
+            if (uploaded != null) product.ImagePath = uploaded;
 
             db.Products.Add(product);
             db.SaveChanges();
@@ -72,8 +67,9 @@ namespace RestaurantWeb.Controllers
             if (string.IsNullOrWhiteSpace(input.ProductName) || input.Price <= 0)
             {
                 ModelState.AddModelError("", "Product name and valid price are required.");
-                return View(input);
             }
+            ValidatePhoto(imageFile);
+            if (!ModelState.IsValid) return View(input);
 
             product.ProductName = input.ProductName;
             product.Price = input.Price;
@@ -84,15 +80,8 @@ namespace RestaurantWeb.Controllers
             product.StockQuantity = input.StockQuantity;
             product.IsAvailable = input.IsAvailable;
 
-            if (imageFile != null && imageFile.ContentLength > 0)
-            {
-                string folder = Server.MapPath("~/Content/ProductImages");
-                if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
-                string fileName = Path.GetFileName(imageFile.FileName);
-                string path = Path.Combine(folder, fileName);
-                imageFile.SaveAs(path);
-                product.ImagePath = "~/Content/ProductImages/" + fileName;
-            }
+            string uploaded = SavePhoto(imageFile);
+            if (uploaded != null) product.ImagePath = uploaded;
 
             db.SaveChanges();
             return RedirectToAction("Index");
@@ -113,12 +102,50 @@ namespace RestaurantWeb.Controllers
         {
             if (Session["AdminID"] == null) return RedirectToAction("Login", "Account");
             var product = db.Products.Find(id);
-            if (product != null)
+            if (product == null) return HttpNotFound();
+
+            // Siparisi olan urun silinemez (FK_ProductOrder hata verir).
+            // Bunun yerine Edit ile "Available" kapatilarak menuden kaldirilir.
+            if (db.Orders.Any(o => o.ProductID == id))
             {
-                db.Products.Remove(product);
-                db.SaveChanges();
+                TempData["ProductWarning"] = product.ProductName +
+                    " belongs to existing orders and cannot be deleted. Use Edit and untick Available to hide it from the menu.";
+                return RedirectToAction("Index");
             }
+
+            db.Products.Remove(product);
+            db.SaveChanges();
             return RedirectToAction("Index");
+        }
+
+        // Sadece JPG/PNG ve en fazla 2 MB kabul edilir
+        private void ValidatePhoto(HttpPostedFileBase photo)
+        {
+            if (photo == null || photo.ContentLength == 0) return;
+            string ext = Path.GetExtension(photo.FileName).ToLowerInvariant();
+            if ((ext != ".jpg" && ext != ".jpeg" && ext != ".png") || photo.ContentLength > 2 * 1024 * 1024)
+            {
+                ModelState.AddModelError("", "Only JPG or PNG images under 2 MB are allowed.");
+            }
+        }
+
+        // Kullanicinin gonderdigi dosya adi yerine GUID ile yeni bir ad uretilir
+        // (ayni isimli dosyanin ustune yazilmasini ve tehlikeli dosya adlarini onler)
+        private string SavePhoto(HttpPostedFileBase photo)
+        {
+            if (photo == null || photo.ContentLength == 0) return null;
+            string ext = Path.GetExtension(photo.FileName).ToLowerInvariant();
+            string fileName = Guid.NewGuid().ToString("N") + ext;
+            string folder = Server.MapPath("~/Content/ProductImages");
+            Directory.CreateDirectory(folder);
+            photo.SaveAs(Path.Combine(folder, fileName));
+            return "~/Content/ProductImages/" + fileName;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) db.Dispose();
+            base.Dispose(disposing);
         }
     }
 }
