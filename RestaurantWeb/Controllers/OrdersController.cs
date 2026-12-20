@@ -60,11 +60,16 @@ namespace RestaurantWeb.Controllers
         {
             if (Session["AdminID"] == null) return RedirectToAction("Login", "Account");
 
+            // Sadece bu 4 durum kabul edilir; formdan baska bir deger gelirse 400 Bad Request
+            var allowed = new[] { "Pending", "Preparing", "Completed", "Cancelled" };
+            if (!allowed.Contains(status)) return new HttpStatusCodeResult(400);
+
             var order = db.Orders.Find(orderId);
             if (order == null) return HttpNotFound();
 
             order.Status = status;
             db.SaveChanges();
+            TempData["StatusNotice"] = "Order #" + orderId + " updated to " + status + ".";
 
             return RedirectToAction("Index");
         }
@@ -170,6 +175,12 @@ namespace RestaurantWeb.Controllers
                 db.SaveChanges();
             }
             return RedirectToAction("Index");
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) db.Dispose();
+            base.Dispose(disposing);
         }
     }
 }

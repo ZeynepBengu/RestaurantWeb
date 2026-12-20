@@ -321,5 +321,11 @@ namespace RestaurantWeb.Controllers
 
             return RedirectToAction("Manage");
         }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) db.Dispose();
+            base.Dispose(disposing);
+        }
     }
 }

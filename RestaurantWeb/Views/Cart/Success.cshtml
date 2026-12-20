@@ -5,6 +5,7 @@
 <div class="alert alert-success p-4 shadow-sm">
     <h2 class="alert-heading">Order Received!</h2>
     <p>Your order has been saved with status <strong>Pending</strong>. You can track its preparation status anytime.</p>
+    <p class="mb-0">Items: <strong>@ViewBag.OrderCount</strong> &middot; Total: <strong>@(((decimal)ViewBag.OrderTotal).ToString("N2")) TL</strong></p>
     <hr />
     <div class="d-flex gap-2">
         @Html.ActionLink("Track My Orders", "MyOrders", "Cart", null, new { @class = "btn btn-primary" })

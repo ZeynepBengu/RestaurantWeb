@@ -14,7 +14,8 @@ namespace RestaurantWeb.Controllers
         {
             if (Session["CustomerID"] == null)
             {
-                return RedirectToAction("SignIn", "CustomerAccount");
+                return RedirectToAction("SignIn", "CustomerAccount",
+                    new { returnUrl = Url.Action("Index", "Cart") });
             }
 
             var ids = Session["Cart"] as List<int> ?? new List<int>();
@@ -32,7 +33,9 @@ namespace RestaurantWeb.Controllers
         {
             if (Session["CustomerID"] == null)
             {
-                return RedirectToAction("SignIn", "CustomerAccount");
+                // Giris yaptiktan sonra ayni urunun detay sayfasina geri donulur
+                return RedirectToAction("SignIn", "CustomerAccount",
+                    new { returnUrl = Url.Action("Details", "Shop", new { id = productId }) });
             }
 
             if (quantity < 1) quantity = 1;
@@ -127,9 +130,10 @@ namespace RestaurantWeb.Controllers
                 return RedirectToAction("Index");
             }
 
-            if (string.IsNullOrWhiteSpace(address))
+            // Address alani veritabaninda en fazla 150 karakter (EDMX: MaxLength 150)
+            if (string.IsNullOrWhiteSpace(address) || address.Length > 150)
             {
-                ModelState.AddModelError("", "Please enter a delivery address or table note.");
+                ModelState.AddModelError("", "Please enter a delivery address or table note (max 150 characters).");
                 return Checkout();
             }
 
@@ -155,6 +159,7 @@ namespace RestaurantWeb.Controllers
             }
 
             // 2) Stok yeterli: her urun icin bir Order satiri ekle ve stogu dus
+            decimal total = 0;
             foreach (var item in cart.GroupBy(id => id))
             {
                 var product = db.Products.Find(item.Key);
@@ -165,15 +170,20 @@ namespace RestaurantWeb.Controllers
                     CustomerID = customerId,
                     ProductID = item.Key,
                     Quantity = qty,
-                    Address = address,
+                    Address = address.Trim(),
                     IsGift = isGift,
                     Status = "Pending"
                 });
 
                 product.StockQuantity -= qty;
+                total += product.Price * qty;
             }
 
             db.SaveChanges();
+
+            // Onay sayfasinda gostermek icin (TempData bir sonraki istekte okunup silinir)
+            TempData["OrderTotal"] = total;
+            TempData["OrderCount"] = cart.Count;
             Session.Remove("Cart");
 
             return RedirectToAction("Success");
@@ -186,6 +196,15 @@ namespace RestaurantWeb.Controllers
             {
                 return RedirectToAction("SignIn", "CustomerAccount");
             }
+
+            // Sayfa yenilenirse TempData bos olur; o zaman menuye don
+            if (TempData["OrderTotal"] == null)
+            {
+                return RedirectToAction("Index", "Shop");
+            }
+
+            ViewBag.OrderTotal = TempData["OrderTotal"];
+            ViewBag.OrderCount = TempData["OrderCount"];
             return View();
         }
 
@@ -233,6 +252,12 @@ namespace RestaurantWeb.Controllers
             }
 
             return RedirectToAction("MyOrders");
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) db.Dispose();
+            base.Dispose(disposing);
         }
     }
 }

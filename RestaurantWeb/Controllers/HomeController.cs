@@ -19,5 +19,11 @@ namespace RestaurantWeb.Controllers
             ViewBag.AvailableTables = db.RestaurantTables.Count(t => t.IsAvailable);
             return View(featuredProducts);
         }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) db.Dispose();
+            base.Dispose(disposing);
+        }
     }
 }

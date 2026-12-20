@@ -6,6 +6,7 @@
 @using (Html.BeginForm("Edit", "Products", FormMethod.Post, new { enctype = "multipart/form-data", @class = "card p-4 shadow-sm col-md-7" }))
 {
     @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
     @Html.HiddenFor(m => m.ProductID)
 
     <div class="mb-3">

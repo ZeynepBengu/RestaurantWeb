@@ -8,6 +8,11 @@
     @Html.ActionLink("+ New Order", "Create", "Orders", null, new { @class = "btn btn-primary" })
 </div>
 
+@if (TempData["StatusNotice"] != null)
+{
+    <div class="alert alert-success">@TempData["StatusNotice"]</div>
+}
+
 <table class="table table-bordered table-striped bg-white align-middle">
     <thead class="table-dark">
         <tr>
