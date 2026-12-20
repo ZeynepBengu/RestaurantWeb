@@ -7,6 +7,11 @@
 
 <h2 class="mb-3">My Cart</h2>
 
+@if (TempData["CartError"] != null)
+{
+    <div class="alert alert-warning">@TempData["CartError"]</div>
+}
+
 @if (!Model.Any())
 {
     <div class="alert alert-info">Your cart is currently empty.</div>
@@ -30,7 +35,23 @@ else
                 int count = qty[p.ProductID];
                 <tr>
                     <td>@p.ProductName</td>
-                    <td>@count</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            @using (Html.BeginForm("Decrease", "Cart", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.Hidden("productId", p.ProductID)
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">-</button>
+                            }
+                            <span class="fw-bold">@count</span>
+                            @using (Html.BeginForm("Add", "Cart", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.Hidden("productId", p.ProductID)
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">+</button>
+                            }
+                        </div>
+                    </td>
                     <td>@p.Price.ToString("N2") TL</td>
                     <td>@((p.Price * count).ToString("N2")) TL</td>
                     <td>

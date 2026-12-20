@@ -37,13 +37,44 @@ namespace RestaurantWeb.Controllers
 
             if (quantity < 1) quantity = 1;
 
+            // Urun gercekten var mi ve satista mi?
+            var product = db.Products.Find(productId);
+            if (product == null || !product.IsAvailable)
+            {
+                TempData["CartError"] = "This dish is not available right now.";
+                return RedirectToAction("Index");
+            }
+
+            // Sepetteki adet + yeni adet stoktan fazla olamaz
             var cart = Session["Cart"] as List<int> ?? new List<int>();
+            int inCart = cart.Count(id => id == productId);
+            if (inCart + quantity > product.StockQuantity)
+            {
+                TempData["CartError"] = "Only " + product.StockQuantity + " portion(s) of " + product.ProductName +
+                                        " left in stock. You already have " + inCart + " in your cart.";
+                return RedirectToAction("Index");
+            }
+
             for (int i = 0; i < quantity; i++)
             {
                 cart.Add(productId);
             }
             Session["Cart"] = cart;
 
+            return RedirectToAction("Index");
+        }
+
+        // Sepetten sadece 1 adet cikarir (Remove ise urunun hepsini cikarir)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Decrease(int productId)
+        {
+            var cart = Session["Cart"] as List<int>;
+            if (cart != null)
+            {
+                cart.Remove(productId); // List.Remove ilk eslesen tek elemani siler
+                Session["Cart"] = cart;
+            }
             return RedirectToAction("Index");
         }
 
@@ -104,28 +135,42 @@ namespace RestaurantWeb.Controllers
 
             int customerId = (int)Session["CustomerID"];
 
+            // 1) Once tum urunlerin stogunu kontrol et; biri bile yetmiyorsa hic siparis olusturma
             foreach (var item in cart.GroupBy(id => id))
             {
                 var product = db.Products.Find(item.Key);
                 int qty = item.Count();
 
-                if (product != null)
+                if (product == null || !product.IsAvailable)
                 {
-                    db.Orders.Add(new Order
-                    {
-                        CustomerID = customerId,
-                        ProductID = item.Key,
-                        Quantity = qty,
-                        Address = address,
-                        IsGift = isGift,
-                        Status = "Pending"
-                    });
-
-                    if (product.StockQuantity >= qty)
-                    {
-                        product.StockQuantity -= qty;
-                    }
+                    ModelState.AddModelError("", "A dish in your cart is no longer available. Please remove it from your cart.");
+                    return Checkout();
                 }
+                if (product.StockQuantity < qty)
+                {
+                    ModelState.AddModelError("", "Not enough stock for " + product.ProductName +
+                                                 ". Only " + product.StockQuantity + " portion(s) left.");
+                    return Checkout();
+                }
+            }
+
+            // 2) Stok yeterli: her urun icin bir Order satiri ekle ve stogu dus
+            foreach (var item in cart.GroupBy(id => id))
+            {
+                var product = db.Products.Find(item.Key);
+                int qty = item.Count();
+
+                db.Orders.Add(new Order
+                {
+                    CustomerID = customerId,
+                    ProductID = item.Key,
+                    Quantity = qty,
+                    Address = address,
+                    IsGift = isGift,
+                    Status = "Pending"
+                });
+
+                product.StockQuantity -= qty;
             }
 
             db.SaveChanges();
